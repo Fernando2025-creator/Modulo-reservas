@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Reservas | Bistró Urbano</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Barra de navegación superior -->
+  <header class="topbar">
+    <div class="container topbar-content">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <span class="brand-icon" aria-hidden="true">📅</span>
+        <div>
+          <h1 class="brand-title">Bistró Urbano</h1>
+          <span class="brand-subtitle">Módulo de Gestión de Reservas</span>
+        </div>
+      </div>
+      <nav class="topbar-actions" aria-label="Navegación principal">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-nav-list">Listado</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-nav-new">+ Nueva Reserva</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== PANTALLA 1: LISTADO ==================== -->
+    <section id="view-list" class="view active" aria-labelledby="heading-list">
+      <div class="page-header">
+        <div>
+          <h2 id="heading-list" class="page-title">Listado de Reservas</h2>
+          <p class="page-description">Consulta, filtra y administra las reservas programadas.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-create-from-list">
+          + Nueva Reserva
+        </button>
+      </div>
+
+      <!-- Indicadores resumen -->
+      <div class="stats-grid" aria-label="Resumen de reservas">
+        <div class="stat-card">
+          <span class="stat-label">Total registradas</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Confirmadas</span>
+          <strong class="stat-value text-success" id="stat-confirmed">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pendientes</span>
+          <strong class="stat-value text-warning" id="stat-pending">0</strong>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda y filtros -->
+      <div class="card toolbar">
+        <div class="search-box">
+          <label for="search-input" class="sr-only">Buscar reserva</label>
+          <input
+            type="search"
+            id="search-input"
+            class="form-control"
+            placeholder="Buscar por cliente, teléfono o código (ej. RES-101)..."
+          />
+        </div>
+        <div class="filter-box">
+          <label for="status-filter" class="sr-only">Filtrar por estado</label>
+          <select id="status-filter" class="form-control">
+            <option value="ALL">Todos los estados</option>
+            <option value="Confirmada">Confirmada</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="Cancelada">Cancelada</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo" title="Restaurar registros de ejemplo">
+          Restaurar datos
+        </button>
+      </div>
+
+      <!-- Vista Escritorio: Tabla -->
+      <div class="card desktop-table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Cliente</th>
+              <th>Fecha y Hora</th>
+              <th>Personas / Zona</th>
+              <th>Estado</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="reservations-table-body">
+            <!-- Renderizado dinámico desde JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Vista Celular: Tarjetas apiladas -->
+      <div id="reservations-mobile-list" class="mobile-cards-list">
+        <!-- Renderizado dinámico desde JS -->
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="empty-state" class="card empty-state hidden">
+        <p class="empty-title">No se encontraron reservas</p>
+        <p class="empty-text">Intenta cambiar los filtros de búsqueda o registra una nueva reserva.</p>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 2: FORMULARIO ==================== -->
+    <section id="view-form" class="view" aria-labelledby="heading-form">
+      <div class="breadcrumb">
+        <button type="button" class="btn-link" id="btn-back-from-form">← Volver al listado</button>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <h2 id="heading-form" class="page-title">Nueva Reserva</h2>
+          <p class="page-description">Completa los datos requeridos (<span class="required-mark">*</span>) para registrar la reserva.</p>
+        </div>
+      </div>
+
+      <form id="reservation-form" class="card form-card" novalidate>
+        <input type="hidden" id="field-id" />
+
+        <!-- Grupo 1: Datos del Cliente -->
+        <fieldset class="form-section">
+          <legend class="form-section-title">1. Datos del Cliente</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="field-client" class="form-label">
+                Nombre completo <span class="required-mark">*</span>
+              </label>
+              <input
+                type="text"
+                id="field-client"
+                class="form-control"
+                placeholder="Ej. Valeria Mendoza"
+                required
+              />
+              <small class="error-message" id="error-client"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="field-phone" class="form-label">
+                Teléfono de contacto <span class="required-mark">*</span>
+              </label>
+              <input
+                type="tel"
+                id="field-phone"
+                class="form-control"
+                placeholder="Ej. 78451230"
+                required
+              />
+              <small class="error-message" id="error-phone"></small>
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="field-email" class="form-label">Correo electrónico (opcional)</label>
+              <input
+                type="email"
+                id="field-email"
+                class="form-control"
+                placeholder="Ej. valeria.mendoza@correo.com"
+              />
+              <small class="error-message" id="error-email"></small>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Grupo 2: Detalles de la Reserva -->
+        <fieldset class="form-section">
+          <legend class="form-section-title">2. Detalles de la Reserva</legend>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="field-date" class="form-label">
+                Fecha <span class="required-mark">*</span>
+              </label>
+              <input type="date" id="field-date" class="form-control" required />
+              <small class="error-message" id="error-date"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="field-time" class="form-label">
+                Hora <span class="required-mark">*</span>
+              </label>
+              <input type="time" id="field-time" class="form-control" required />
+              <small class="error-message" id="error-time"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="field-guests" class="form-label">
+                Cantidad de personas <span class="required-mark">*</span>
+              </label>
+              <input
+                type="number"
+                id="field-guests"
+                class="form-control"
+                min="1"
+                max="20"
+                value="2"
+                required
+              />
+              <small class="error-message" id="error-guests"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="field-zone" class="form-label">
+                Ubicación / Zona <span class="required-mark">*</span>
+              </label>
+              <select id="field-zone" class="form-control" required>
+                <option value="Salón Principal">Salón Principal</option>
+                <option value="Terraza">Terraza</option>
+                <option value="Sala Privada VIP">Sala Privada VIP</option>
+              </select>
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="field-status" class="form-label">
+                Estado de la reserva <span class="required-mark">*</span>
+              </label>
+              <select id="field-status" class="form-control" required>
+                <option value="Confirmada">Confirmada</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Grupo 3: Observaciones -->
+        <fieldset class="form-section">
+          <legend class="form-section-title">3. Notas Adicionales</legend>
+          <div class="form-group">
+            <label for="field-notes" class="form-label">Observaciones o requerimientos especiales</label>
+            <textarea
+              id="field-notes"
+              class="form-control"
+              rows="3"
+              placeholder="Ej. Mesa cerca de la ventana, silla para bebé, alergia a frutos secos..."
+            ></textarea>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" id="btn-cancel-form">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-form">Guardar Reserva</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== PANTALLA 3: DETALLE ==================== -->
+    <section id="view-detail" class="view" aria-labelledby="heading-detail">
+      <div class="breadcrumb">
+        <button type="button" class="btn-link" id="btn-back-from-detail">← Volver al listado</button>
+      </div>
+
+      <div class="card detail-card">
+        <div class="detail-header">
+          <div>
+            <span class="detail-code" id="detail-code">RES-101</span>
+            <h2 id="heading-detail" class="detail-title">Nombre del Cliente</h2>
+          </div>
+          <span id="detail-status-badge" class="badge badge-confirmed">Confirmada</span>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-block">
+            <h3 class="detail-block-title">Información de Contacto</h3>
+            <dl class="detail-list">
+              <div class="detail-item">
+                <dt>Teléfono:</dt>
+                <dd id="detail-phone">-</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Correo electrónico:</dt>
+                <dd id="detail-email">-</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="detail-block">
+            <h3 class="detail-block-title">Datos de la Reserva</h3>
+            <dl class="detail-list">
+              <div class="detail-item">
+                <dt>Fecha programada:</dt>
+                <dd id="detail-date">-</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Hora:</dt>
+                <dd id="detail-time">-</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Comensales:</dt>
+                <dd id="detail-guests">-</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Ubicación:</dt>
+                <dd id="detail-zone">-</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="detail-block detail-block-full">
+            <h3 class="detail-block-title">Observaciones</h3>
+            <p id="detail-notes" class="detail-notes-box">Sin observaciones registradas.</p>
+          </div>
+        </div>
+
+        <div class="detail-footer">
+          <button type="button" class="btn btn-outline" id="btn-detail-back">Volver al listado</button>
+          <div class="detail-footer-right">
+            <button type="button" class="btn btn-danger-outline" id="btn-detail-delete">Eliminar</button>
+            <button type="button" class="btn btn-primary" id="btn-detail-edit">Editar Reserva</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal de confirmación para eliminar -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h3 id="modal-title" class="modal-title">¿Eliminar esta reserva?</h3>
+      <p class="modal-body" id="modal-message">Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="btn-modal-cancel">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btn-modal-confirm">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificación flotante (Toast) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
